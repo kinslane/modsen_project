@@ -1,0 +1,251 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAppDispatch, useAppSelector } from '@/common/reduxHooks';
+import { setView } from '@/store/calendarSlice';
+import { addEvent, deleteEvent, moveEvent, toggleFavoriteFlag, updateEventTitle } from '@/store/eventsSlice';
+import { toggleFavorite } from '@/store/favoritesSlice';
+import { Modal } from '@/components/common/Modal';
+import { EventForm } from '@/components/eventForm/EventForm';
+import { Button } from '@/components/common/Button';
+import { Segmented } from '@/components/common/Segmented';
+import { CalendarEvent } from '@/common/types';
+import { notifyUpcomingEvent } from '@/services/notification';
+import { toUiDate } from '@/utils/formatters';
+import styles from '@/components/calendar/styles/calendar-page.module.scss';
+import chevronLeft from '@/assets/icons/chevron-left.svg';
+import chevronRight from '@/assets/icons/chevron-right.svg';
+import { EVENT_COLOR_TOKENS } from '@/common/constants';
+
+const getEventFill = (stroke: string) =>
+  EVENT_COLOR_TOKENS.find((t) => t.stroke === stroke)?.fill ?? '#ff66330d';
+
+const parseHour = (duration: string) => {
+  const [from] = duration.split('-');
+  const [h] = from.split(':');
+  return h;
+};
+
+export const Calendar = () => {
+  const dispatch = useAppDispatch();
+  const { view } = useAppSelector((s) => s.calendar);
+  const events = useAppSelector((s) => s.events);
+  const [selectedDate, setSelectedDate] = useState('');
+  const [editing, setEditing] = useState<CalendarEvent | null>(null);
+  const [weekShift, setWeekShift] = useState(0);
+
+  const onDropEvent = useCallback((eventId: string, date: string, duration: string, place: string) => {
+    dispatch(moveEvent({ id: eventId, date, duration, place }));
+  }, [dispatch]);
+
+  const byDate = useMemo(
+    () =>
+      events.reduce<Record<string, CalendarEvent[]>>((acc, item) => {
+        if (!acc[item.date]) acc[item.date] = [];
+        acc[item.date].push(item);
+        return acc;
+      }, {}),
+    [events]
+  );
+  const hours = useMemo(
+    () => Array.from({ length: 12 }).map((_, i) => String(i + 9).padStart(2, '0')),
+    []
+  ); // из Figma node 1:5905: 09..20
+  const days = useMemo(() => {
+    if (view === 'day') {
+      const day = new Date();
+      day.setDate(day.getDate() + weekShift * 7);
+      return [toUiDate(day)];
+    }
+    const start = new Date();
+    start.setDate(start.getDate() + weekShift * 7);
+    return Array.from({ length: 7 }).map((_, i) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + i);
+      return toUiDate(day);
+    });
+  }, [view, weekShift]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      events.forEach((item) => {
+        const [from] = item.duration.split('-');
+        const [h, m] = from.split(':');
+        const [d, mo, y] = item.date.split('.');
+        const start = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(m));
+        const diff = Math.round((start.getTime() - now.getTime()) / 60000);
+        if (diff === 15) {
+          notifyUpcomingEvent(item.title);
+        }
+      });
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [events]);
+
+  const openCreate = useCallback((date: string) => {
+    setSelectedDate(date);
+    setEditing(null);
+  }, []);
+
+  const close = () => {
+    setSelectedDate('');
+    setEditing(null);
+  };
+
+  return (
+    <div>
+      <div className={styles.toolbar}>
+        <Button variant="ghost">Today</Button>
+        <Button
+          variant="icon"
+          aria-label="prev"
+          onClick={() => setWeekShift((prev) => prev - 1)}
+          leftIcon={<img src={chevronLeft} alt="" width={6} height={10} />}
+        />
+        <Button
+          variant="icon"
+          aria-label="next"
+          onClick={() => setWeekShift((prev) => prev + 1)}
+          leftIcon={<img src={chevronRight} alt="" width={6} height={10} />}
+        />
+        <Segmented
+          value={view}
+          options={[
+            { value: 'week', label: 'Week' },
+            { value: 'day', label: 'Day' }
+          ]}
+          onChange={(v) => dispatch(setView(v))}
+        />
+      </div>
+      <div className={styles.calendarFrame}>
+        <div className={styles.daysRow}>
+          <div className={styles.timeSpacer} />
+          <div
+            className={styles.days}
+            style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}
+          >
+            {days.map((day) => (
+              <div key={day} className={styles.dayTitle}>
+                {day}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.bodyRow}>
+          <div className={styles.timeCol}>
+            <div className={styles.timeIcon} />
+            {hours.map((h) => (
+              <div key={h} className={styles.timeLabel}>
+                {h}
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.gridArea}>
+            <div className={styles.hLines}>
+              {hours.map((h) => (
+                <div key={h} className={styles.hLine} />
+              ))}
+              <div className={styles.hLine} />
+            </div>
+            <div
+              className={styles.vLines}
+              style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}
+            >
+              {Array.from({ length: days.length + 1 }).map((_, i) => (
+                <div key={i} className={styles.vLine} />
+              ))}
+            </div>
+
+            <div className={styles.cells} style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}>
+              {days.map((day) => (
+                <div key={day} className={styles.dayCol}>
+                  {hours.map((h) => (
+                    <div
+                      key={`${day}-${h}`}
+                      className={styles.cell}
+                      onClick={() => openCreate(day)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        const eventId = e.dataTransfer.getData('eventId');
+                        const nextHour = String(Number(h) + 1).padStart(2, '0');
+                        onDropEvent(eventId, day, `${h}:00-${nextHour}:00`, 'Updated place');
+                      }}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.eventsLayer} style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}>
+              {days.map((day) => {
+                const dayEvents = byDate[day] ?? [];
+                return (
+                  <div key={day} className={styles.eventsCol}>
+                    {dayEvents.map((item) => {
+                      const h = parseHour(item.duration);
+                      const rowIndex = Math.max(0, Number(h) - 9);
+                      const [from, to] = item.duration.split('-');
+                      return (
+                        <article
+                          key={item.id}
+                          draggable
+                          onDragStart={(e) => e.dataTransfer.setData('eventId', item.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditing(item);
+                          }}
+                          className={styles.eventCard}
+                          style={{
+                            gridRowStart: rowIndex + 1,
+                            gridRowEnd: rowIndex + 2,
+                            borderColor: item.color,
+                            background: getEventFill(item.color)
+                          }}
+                        >
+                          <div className={styles.badges}>
+                            <span className={styles.badge}>{from}</span>
+                            {to ? <span className={styles.badge}>{to}</span> : null}
+                          </div>
+                          <div className={styles.eventTitle}>{item.title}</div>
+                          <button
+                            className={styles.favBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              dispatch(toggleFavorite(item.id));
+                              dispatch(toggleFavoriteFlag(item.id));
+                            }}
+                          >
+                            ★
+                          </button>
+                        </article>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Modal open={Boolean(selectedDate || editing)} onClose={close}>
+        <EventForm
+          date={selectedDate}
+          initial={editing}
+          onSave={(item) => {
+            if (editing) {
+              dispatch(updateEventTitle({ id: item.id, title: item.title }));
+            } else {
+              dispatch(addEvent(item));
+            }
+            close();
+          }}
+          onDelete={(id) => {
+            dispatch(deleteEvent(id));
+            close();
+          }}
+        />
+      </Modal>
+    </div>
+  );
+};

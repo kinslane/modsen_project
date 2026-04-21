@@ -1,0 +1,175 @@
+.sidebar {
+  width: 250px; // из Figma node 1:5830
+  min-height: 1000px; // из Figma node 1:5830
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.head {
+  height: 275px; // из Figma node 1:5865
+  background: #ffffff; // из Figma fills #ffffff
+  border: 1px solid #e1e1e1; // из Figma strokes #e1e1e1
+  border-radius: 12px;
+  position: relative;
+  padding: 20px 16px;
+  animation: appear 0.25s ease;
+}
+
+.settingsBtn {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.settingsBtn:hover { transform: scale(1.05); }
+.settingsBtn:active { transform: scale(0.98); }
+
+.avatarWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px; // approx, avatar in Figma at y=40 inside head
+}
+
+.avatarCircle {
+  width: 110px; // из Figma node 1:5870 inner 110x110
+  height: 110px;
+  border-radius: 999px;
+  background: rgba(255, 102, 51, 0.3); // из Figma: Orange 30% (#ff66334d)
+  border: 2px solid #dadee6; // из Figma: Grey Blue 90
+}
+
+.userName {
+  margin-top: 14px;
+  text-align: center;
+  font-family: Roboto, Arial, sans-serif; // из Figma: Roboto Bold
+  font-size: 16px; // из Figma node 1:5877
+  font-weight: 700;
+  line-height: 30px; // из Figma: 30px
+  color: #6b7a99; // из Figma: #6b7a99
+}
+
+.userEmail {
+  text-align: center;
+  font-family: Roboto, Arial, sans-serif; // из Figma: Roboto Bold
+  font-size: 13px; // из Figma node 1:5878
+  font-weight: 700;
+  line-height: 25px; // из Figma: 25px
+  color: #adb8cc; // из Figma: #adb8cc
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  width: 140px; // из Figma node 1:12626
+  height: 140px;
+  border-radius: 15px; // из Figma node 1:12627
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  padding: 18px 14px;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.10); }
+.card:active { transform: translateY(0); }
+
+.cardIcon {
+  display: inline-flex;
+  width: 30px;
+  height: 30px; // из Figma node 1:12629 bounds 30x30
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.cardTitle {
+  display: block;
+  margin-top: 16px;
+  font-family: Roboto, Arial, sans-serif; // из Figma: Roboto Bold
+  font-size: 12px; // из Figma node 1:12628
+  font-weight: 700;
+  line-height: 20px;
+  color: #6b7a99; // из Figma
+}
+
+.cardDot {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6633; // из Figma node 1:12630
+}
+
+.socialBlock {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  animation: appear 0.25s ease;
+}
+
+.brandTitle {
+  font-family: "Alumni Sans SC", Arial, sans-serif; // из Figma node 29:849
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 500;
+  color: #f17900; // из Figma: #f17900
+}
+
+.brandText {
+  margin-top: 10px;
+  font-family: Roboto, Arial, sans-serif; // из Figma node 29:850
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(27, 22, 87, 0.6); // из Figma: #1b165799
+}
+
+.socialRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.social {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2); // из Figma: #00000033
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.social:hover { transform: translateY(-1px); }
+.social:active { transform: translateY(0); opacity: 0.85; }
+
+.socialFilled {
+  border: none;
+  background: #e0a449; // из Figma node 29:858
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    order: 2;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+

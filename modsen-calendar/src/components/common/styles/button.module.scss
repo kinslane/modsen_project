@@ -1,0 +1,103 @@
+.button {
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button:active {
+  transform: translateY(1px);
+}
+
+.ghost {
+  background: #ffffff; // из Figma node 29:1266 fill #ffffff
+  border: 1px solid #f5f6f7; // из Figma node 29:1266 stroke #f5f6f7
+  border-radius: 20px; // из Figma node 29:1266 cornerRadius 20
+  padding: 10px 20px; // из Figma node 29:1266 padding
+  font-family: Roboto, Arial, sans-serif; // из Figma: Roboto Black
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 20px;
+  color: #6b7a99; // из Figma: Grey Blue 60
+}
+.ghost:hover { box-shadow: 0 8px 18px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+.primary {
+  background: #32343a; // из Figma node 58:770 fill #32343a
+  border-radius: 6px; // из Figma node 58:770 cornerRadius 6
+  padding: 12px 8px; // из Figma node 58:770 padding
+  font-family: Inter, Arial, sans-serif; // из Figma: Inter Semi Bold
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.primary:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.14); transform: translateY(-1px); }
+
+.secondary {
+  background: transparent;
+  border: 1px solid #71747b; // из Figma node 58:768 stroke #71747b
+  border-radius: 6px;
+  padding: 12px 8px;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #71747b; // из Figma node 58:769 fill #71747b
+}
+.secondary:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.10); transform: translateY(-1px); }
+
+.pill {
+  background: #f5f5fa; // из Figma node 33:5985 fill #f5f5fa
+  border-radius: 32px; // из Figma node 33:5985 cornerRadius 32
+  padding: 0 18px;
+  height: 34px; // из Figma node 33:5985 height 29 (added padding for click area)
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7878ab; // из Figma node 33:5986 fill #7878ab
+}
+
+.icon {
+  width: 40px;
+  height: 40px;
+  background: #ffffff;
+  border: 1px solid #f5f6f7;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid #f5f6f7; // из Figma: Grey Blue 97
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.segment {
+  background: transparent;
+  border: none;
+  padding: 15px 15px; // из Figma: buttons inside 29:1271
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 20px;
+  color: #adb8cc; // inactive default (Grey Blue 80)
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segmentActive {
+  color: #6b7a99; // active (Grey Blue 60)
+}
+
+@media (max-width: 480px) {
+  .ghost {
+    padding: 10px 14px;
+  }
+}
+
