@@ -149,13 +149,8 @@
   justify-content: center;
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
-.social:hover { transform: translateY(-1px); }
+.social:hover { transform: translateY(-1px); background: #e0a449; border-color: #e0a449; }
 .social:active { transform: translateY(0); opacity: 0.85; }
-
-.socialFilled {
-  border: none;
-  background: #e0a449; // из Figma node 29:858
-}
 
 @keyframes appear {
   from { opacity: 0; transform: translateY(6px); }

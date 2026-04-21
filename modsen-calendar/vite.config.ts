@@ -14,6 +14,13 @@ export default defineConfig({
     }
   },
   server: {
-    port: 3000
+    port: 3000,
+    proxy: {
+      '/kudago-api': {
+        target: 'https://kudago.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/kudago-api/, '/public-api/v1.4')
+      }
+    }
   }
 });

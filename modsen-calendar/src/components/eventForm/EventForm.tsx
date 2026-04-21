@@ -21,15 +21,16 @@ const makeId = () =>
 interface Props {
   initial?: CalendarEvent | null;
   date: string;
+  presetDuration?: string;
   onSave: (value: CalendarEvent) => void;
   onDelete?: (id: string) => void;
 }
 
-export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
+export const EventForm = ({ initial, date, presetDuration, onSave, onDelete }: Props) => {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [place, setPlace] = useState(initial?.place ?? '');
   const [eventDate, setEventDate] = useState(initial?.date ?? date);
-  const [duration, setDuration] = useState(initial?.duration ?? '');
+  const [duration, setDuration] = useState(initial?.duration ?? presetDuration ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [color, setColor] = useState(initial?.color ?? '#0d6efd');
 
@@ -56,6 +57,12 @@ export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
   const canSave = isTitleOk && (initial ? true : isPlaceOk && isDateOk && isDurationOk);
 
   const titleError = useMemo(() => (isTitleOk ? '' : 'Title is required, max 20 symbols'), [isTitleOk]);
+  const placeError = useMemo(() => (initial || isPlaceOk ? '' : 'Place is required, max 20 symbols'), [initial, isPlaceOk]);
+  const dateError = useMemo(() => (initial || isDateOk ? '' : 'Date format: ДД.ММ.ГГГГ'), [initial, isDateOk]);
+  const durationError = useMemo(
+    () => (initial || isDurationOk ? '' : 'Duration format: ЧЧ:ММ-ЧЧ:ММ'),
+    [initial, isDurationOk]
+  );
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -96,6 +103,7 @@ export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
             onChange={(e) => setPlace(e.target.value)}
             placeholder="Add Place"
             disabled={Boolean(initial)}
+            error={placeError}
           />
         </div>
         <div className={styles.line} />
@@ -109,6 +117,7 @@ export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
             onChange={(e) => setEventDate(maskDate(e.target.value))}
             placeholder="Add Date"
             disabled={Boolean(initial)}
+            error={dateError}
           />
         </div>
         <div className={styles.line} />
@@ -122,6 +131,7 @@ export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
             onChange={(e) => setDuration(maskDuration(e.target.value))}
             placeholder="Add Time"
             disabled={Boolean(initial)}
+            error={durationError}
           />
         </div>
         <div className={styles.line} />
@@ -138,7 +148,7 @@ export const EventForm = ({ initial, date, onSave, onDelete }: Props) => {
           />
         </div>
 
-        <ColorPicker value={color} onChange={setColor} />
+        <ColorPicker value={color} onChange={setColor} disabled={Boolean(initial)} />
       </div>
 
       <div className={styles.actions}>

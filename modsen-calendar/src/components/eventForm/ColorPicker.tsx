@@ -4,15 +4,17 @@ import styles from '@/components/eventForm/styles/event-form.module.scss';
 interface Props {
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 }
 
-export const ColorPicker = ({ value, onChange }: Props) => (
+export const ColorPicker = ({ value, onChange, disabled = false }: Props) => (
   <div className={styles.colors}>
     {EVENT_COLOR_TOKENS.map(({ stroke, fill }) => (
       <button
         key={stroke}
         type="button"
         aria-label={stroke}
+        disabled={disabled}
         className={styles.color}
         style={{
           borderColor: stroke,

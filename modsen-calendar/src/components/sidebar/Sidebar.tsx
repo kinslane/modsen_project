@@ -50,13 +50,13 @@ export const Sidebar = () => {
       <div className={styles.socialBlock}>
         <div className={styles.brandTitle}>Calendar</div>
         <div className={styles.brandText}>
-          We have clothes that suits your style and which you’re proud to wear. From women to men.
+          Plan your week, track upcoming meetings, and keep important events in one place.
         </div>
         <div className={styles.socialRow}>
           <a className={styles.social} href="#" aria-label="twitter">
             <img src={twitterIcon} alt="" />
           </a>
-          <a className={`${styles.social} ${styles.socialFilled}`} href="#" aria-label="facebook">
+          <a className={styles.social} href="#" aria-label="facebook">
             <img src={facebookIcon} alt="" />
           </a>
           <a className={styles.social} href="#" aria-label="instagram">

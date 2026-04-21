@@ -7,8 +7,13 @@ import { emailRegExp, getFirebaseErrorMessage, latinRegExp, passwordRegExp } fro
 import { showToast } from '@/components/common/Toast';
 import { IconButton } from '@/components/common/IconButton';
 import eyeHide from '@/assets/icons/eye-hide.svg';
+import { useAppDispatch, useAppSelector } from '@/common/reduxHooks';
+import { setUser } from '@/store/authSlice';
+import { setLoading } from '@/store/uiSlice';
 
 export const RegisterForm = () => {
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((s) => s.ui.loading);
   const navigate = useNavigate();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -33,11 +38,15 @@ export const RegisterForm = () => {
     e.preventDefault();
     if (!canSubmit) return;
     try {
-      await registerUser(email, password, firstName, lastName);
+      dispatch(setLoading(true));
+      const user = await registerUser(email, password, firstName, lastName);
+      dispatch(setUser({ firstName, lastName, email: user.email ?? email }));
       showToast('Registration success');
-      navigate('/login');
+      navigate('/');
     } catch (error) {
       showToast(getFirebaseErrorMessage(error));
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 
@@ -85,7 +94,7 @@ export const RegisterForm = () => {
         onChange={(e) => setConfirm(e.target.value)}
         error={errors.confirm}
       />
-      <Button disabled={!canSubmit}>Register</Button>
+      <Button disabled={!canSubmit || loading}>{loading ? 'Loading...' : 'Register'}</Button>
     </form>
   );
 };

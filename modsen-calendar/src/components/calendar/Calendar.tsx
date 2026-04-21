@@ -47,6 +47,7 @@ export const Calendar = () => {
   const { view } = useAppSelector((s) => s.calendar);
   const events = useAppSelector((s) => s.events);
   const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDuration, setSelectedDuration] = useState('');
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const [weekShift, setWeekShift] = useState(0);
 
@@ -63,10 +64,8 @@ export const Calendar = () => {
       }, {}),
     [events]
   );
-  const hours = useMemo(
-    () => Array.from({ length: 12 }).map((_, i) => String(i + 9).padStart(2, '0')),
-    []
-  ); // из Figma node 1:5905: 09..20
+  const hours = useMemo(() => Array.from({ length: 24 }).map((_, i) => String(i).padStart(2, '0')), []);
+  const hourHeight = 44;
   const days = useMemo(() => {
     if (view === 'day') {
       const day = new Date();
@@ -99,13 +98,20 @@ export const Calendar = () => {
     return () => clearInterval(interval);
   }, [events]);
 
-  const openCreate = useCallback((date: string) => {
+  const openCreate = useCallback((date: string, hour?: string) => {
     setSelectedDate(date);
+    if (hour) {
+      const nextHour = String((Number(hour) + 1) % 24).padStart(2, '0');
+      setSelectedDuration(`${hour}:00-${nextHour}:00`);
+    } else {
+      setSelectedDuration('');
+    }
     setEditing(null);
   }, []);
 
   const close = () => {
     setSelectedDate('');
+    setSelectedDuration('');
     setEditing(null);
   };
 
@@ -159,8 +165,8 @@ export const Calendar = () => {
             ))}
           </div>
 
-          <div className={styles.gridArea}>
-            <div className={styles.hLines}>
+          <div className={styles.gridArea} style={{ height: `${hourHeight * hours.length + 2}px` }}>
+            <div className={styles.hLines} style={{ gridTemplateRows: `repeat(${hours.length}, ${hourHeight}px)` }}>
               {hours.map((h) => (
                 <div key={h} className={styles.hLine} />
               ))}
@@ -177,12 +183,12 @@ export const Calendar = () => {
 
             <div className={styles.cells} style={{ gridTemplateColumns: `repeat(${days.length}, 1fr)` }}>
               {days.map((day) => (
-                <div key={day} className={styles.dayCol}>
+                <div key={day} className={styles.dayCol} style={{ gridTemplateRows: `repeat(${hours.length}, ${hourHeight}px)` }}>
                   {hours.map((h) => (
                     <div
                       key={`${day}-${h}`}
                       className={styles.cell}
-                      onClick={() => openCreate(day)}
+                      onClick={() => openCreate(day, h)}
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => {
                         const eventId = e.dataTransfer.getData('eventId');
@@ -200,10 +206,10 @@ export const Calendar = () => {
               {days.map((day) => {
                 const dayEvents = byDate[day] ?? [];
                 return (
-                  <div key={day} className={styles.eventsCol}>
+                  <div key={day} className={styles.eventsCol} style={{ gridTemplateRows: `repeat(${hours.length}, ${hourHeight}px)` }}>
                     {dayEvents.map((item) => {
                       const h = parseHour(item.duration);
-                      const rowIndex = Math.max(0, Number(h) - 9);
+                      const rowIndex = Math.max(0, Number(h));
                       const [from, to] = item.duration.split('-');
                       return (
                         <article
@@ -250,6 +256,7 @@ export const Calendar = () => {
       <Modal open={Boolean(selectedDate || editing)} onClose={close}>
         <EventForm
           date={selectedDate}
+          presetDuration={selectedDuration}
           initial={editing}
           onSave={(item) => {
             if (editing) {

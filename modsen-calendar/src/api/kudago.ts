@@ -1,20 +1,33 @@
 import axios from 'axios';
 
 const kudagoApi = axios.create({
-  baseURL: 'https://kudago.com/public-api/v1.4',
+  baseURL: '/kudago-api',
   timeout: 7000
 });
 
 export const searchKudaGoEvents = async (keyword: string) => {
+  const baseParams = {
+    text_format: 'text',
+    fields: 'id,title',
+    page_size: 5,
+    text: keyword
+  };
+
   const { data } = await kudagoApi.get('/events/', {
     params: {
-      location: 'spb',
-      text_format: 'text',
-      fields: 'id,title',
-      page_size: 5,
-      q: keyword
+      ...baseParams,
+      location: 'spb'
     }
   });
 
-  return (data.results ?? []) as Array<{ id: number; title: string }>;
+  const primary = (data.results ?? []) as Array<{ id: number; title: string }>;
+  if (primary.length > 0) {
+    return primary;
+  }
+
+  const { data: fallbackData } = await kudagoApi.get('/events/', {
+    params: baseParams
+  });
+
+  return (fallbackData.results ?? []) as Array<{ id: number; title: string }>;
 };

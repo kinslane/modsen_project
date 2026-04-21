@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '@/api/firebaseAuth';
-import { useAppDispatch } from '@/common/reduxHooks';
+import { useAppDispatch, useAppSelector } from '@/common/reduxHooks';
 import { setUser } from '@/store/authSlice';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
@@ -9,9 +9,11 @@ import { showToast } from '@/components/common/Toast';
 import { emailRegExp, getFirebaseErrorMessage } from '@/utils/validators';
 import { IconButton } from '@/components/common/IconButton';
 import eyeHide from '@/assets/icons/eye-hide.svg';
+import { setLoading } from '@/store/uiSlice';
 
 export const LoginForm = () => {
   const dispatch = useAppDispatch();
+  const loading = useAppSelector((s) => s.ui.loading);
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,12 +24,15 @@ export const LoginForm = () => {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
+      dispatch(setLoading(true));
       const res = await loginUser(email, password);
       const [firstName = '', lastName = ''] = (res.user.displayName ?? '').split(' ');
       dispatch(setUser({ email: res.user.email ?? email, firstName, lastName }));
       navigate('/');
     } catch (error) {
       showToast(getFirebaseErrorMessage(error));
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 
@@ -57,7 +62,7 @@ export const LoginForm = () => {
           </IconButton>
         }
       />
-      <Button disabled={!canSubmit}>Login</Button>
+      <Button disabled={!canSubmit || loading}>{loading ? 'Loading...' : 'Login'}</Button>
     </form>
   );
 };

@@ -10,10 +10,7 @@
   color: #7d8fb3; // из Figma: Grey Blue 70
 }
 .dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  position: static;
   background: #fff;
   border: 1px solid #dee2e6;
   border-radius: 8px;

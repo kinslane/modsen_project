@@ -4,6 +4,8 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { showToast } from '@/components/common/Toast';
 import styles from '@/components/eventSearch/styles/event-search.module.scss';
+import { useAppDispatch } from '@/common/reduxHooks';
+import { setLoading } from '@/store/uiSlice';
 
 interface Props {
   value: string;
@@ -11,10 +13,11 @@ interface Props {
 }
 
 export const EventSearch = ({ value, onSelect }: Props) => {
+  const dispatch = useAppDispatch();
   const [query, setQuery] = useState(value);
   const [items, setItems] = useState<Array<{ id: number; title: string }>>([]);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setSearchLoading] = useState(false);
   const debounced = useDebounce(query, 400);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,7 +33,8 @@ export const EventSearch = ({ value, onSelect }: Props) => {
       setOpen(false);
       return;
     }
-    setLoading(true);
+    setSearchLoading(true);
+    dispatch(setLoading(true));
     searchKudaGoEvents(debounced)
       .then((res) => {
         setItems(res.slice(0, 5));
@@ -41,8 +45,11 @@ export const EventSearch = ({ value, onSelect }: Props) => {
         setItems([]);
         setOpen(false);
       })
-      .finally(() => setLoading(false));
-  }, [debounced]);
+      .finally(() => {
+        setSearchLoading(false);
+        dispatch(setLoading(false));
+      });
+  }, [debounced, dispatch]);
 
   return (
     <div ref={ref} className={styles.wrap}>
