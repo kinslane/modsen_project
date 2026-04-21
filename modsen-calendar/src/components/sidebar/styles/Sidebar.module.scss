@@ -149,6 +149,7 @@
   justify-content: center;
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
+.social img { filter: brightness(0); }
 .social:hover { transform: translateY(-1px); background: #e0a449; border-color: #e0a449; }
 .social:active { transform: translateY(0); opacity: 0.85; }
 

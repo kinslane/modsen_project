@@ -1,8 +1,17 @@
 .toolbar {
   display: flex;
   gap: 8px;
+  align-items: center;
   margin-bottom: 12px; // из Figma node 29:1265 spacing
 }
+.rangeLabel {
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7a99;
+  margin: 0 10px;
+}
+.spacer { flex: 1; }
 
 .calendarFrame {
   background: #ffffff; // из Figma: base card inside content
@@ -70,7 +79,8 @@
 .gridArea {
   position: relative;
   height: auto;
-  width: 950px; // из Figma node 1:5891 width
+  width: 100%;
+  min-width: 760px;
 }
 
 .hLines {
@@ -123,12 +133,12 @@
 
 .eventCard {
   pointer-events: auto;
-  width: 118px; // из Figma node 1:5942 width 118.42
+  width: auto;
   border-radius: 5px; // из Figma base cornerRadius 5
   border: 1px solid;
   background: rgba(255, 102, 51, 0.05); // default tint, actual set via color in code
   padding: 10px 10px 8px;
-  margin-left: 10px; // из Figma badge/event x=10
+  margin: 0 4px;
   position: relative;
   transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
@@ -174,9 +184,11 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.9;
+  color: #adb8cc;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
-.favBtn:hover { opacity: 1; }
+.favBtn:hover { opacity: 1; color: #ffcb33; transform: scale(1.1); }
 
 @keyframes appear {
   from { opacity: 0; transform: translateY(4px); }
@@ -188,7 +200,7 @@
     overflow-x: auto;
   }
   .gridArea {
-    width: 950px;
+    min-width: 640px;
   }
 }
 

@@ -10,9 +10,10 @@ import { setLoading } from '@/store/uiSlice';
 interface Props {
   value: string;
   onSelect: (value: string) => void;
+  error?: string;
 }
 
-export const EventSearch = ({ value, onSelect }: Props) => {
+export const EventSearch = ({ value, onSelect, error }: Props) => {
   const dispatch = useAppDispatch();
   const [query, setQuery] = useState(value);
   const [items, setItems] = useState<Array<{ id: number; title: string }>>([]);
@@ -81,6 +82,7 @@ export const EventSearch = ({ value, onSelect }: Props) => {
       {open && !loading && items.length === 0 ? (
         <div className={styles.empty}>No results</div>
       ) : null}
+      {error ? <small className={styles.error}>{error}</small> : null}
     </div>
   );
 };

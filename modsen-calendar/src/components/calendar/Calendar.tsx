@@ -23,6 +23,16 @@ const parseHour = (duration: string) => {
   const [h] = from.split(':');
   return h;
 };
+const parseDurationHours = (duration: string) => {
+  const [from, to] = duration.split('-');
+  if (!from || !to) return 1;
+  const [fh, fm] = from.split(':');
+  const [th, tm] = to.split(':');
+  const start = Number(fh) * 60 + Number(fm);
+  const end = Number(th) * 60 + Number(tm);
+  const diff = Math.max(60, end - start);
+  return Math.max(1, Math.ceil(diff / 60));
+};
 
 const shiftDuration = (duration: string, newHour: string) => {
   const [from, to] = duration.split('-');
@@ -69,7 +79,7 @@ export const Calendar = () => {
   const days = useMemo(() => {
     if (view === 'day') {
       const day = new Date();
-      day.setDate(day.getDate() + weekShift * 7);
+      day.setDate(day.getDate() + weekShift);
       return [toUiDate(day)];
     }
     const start = new Date();
@@ -80,6 +90,14 @@ export const Calendar = () => {
       return toUiDate(day);
     });
   }, [view, weekShift]);
+
+  const rangeLabel = useMemo(() => {
+    if (days.length === 1) return days[0];
+    return `${days[0]} - ${days[days.length - 1]}`;
+  }, [days]);
+
+  const movePrev = () => setWeekShift((prev) => prev - 1);
+  const moveNext = () => setWeekShift((prev) => prev + 1);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -118,19 +136,23 @@ export const Calendar = () => {
   return (
     <div>
       <div className={styles.toolbar}>
-        <Button variant="ghost">Today</Button>
+        <Button variant="ghost" onClick={() => setWeekShift(0)}>
+          Today
+        </Button>
         <Button
           variant="icon"
           aria-label="prev"
-          onClick={() => setWeekShift((prev) => prev - 1)}
+          onClick={movePrev}
           leftIcon={<img src={chevronLeft} alt="" width={6} height={10} />}
         />
+        <div className={styles.rangeLabel}>{rangeLabel}</div>
         <Button
           variant="icon"
           aria-label="next"
-          onClick={() => setWeekShift((prev) => prev + 1)}
+          onClick={moveNext}
           leftIcon={<img src={chevronRight} alt="" width={6} height={10} />}
         />
+        <div className={styles.spacer} />
         <Segmented
           value={view}
           options={[
@@ -157,7 +179,6 @@ export const Calendar = () => {
 
         <div className={styles.bodyRow}>
           <div className={styles.timeCol}>
-            <div className={styles.timeIcon} />
             {hours.map((h) => (
               <div key={h} className={styles.timeLabel}>
                 {h}
@@ -210,7 +231,8 @@ export const Calendar = () => {
                     {dayEvents.map((item) => {
                       const h = parseHour(item.duration);
                       const rowIndex = Math.max(0, Number(h));
-                      const [from, to] = item.duration.split('-');
+                      const [from] = item.duration.split('-');
+                      const span = parseDurationHours(item.duration);
                       return (
                         <article
                           key={item.id}
@@ -223,14 +245,13 @@ export const Calendar = () => {
                           className={styles.eventCard}
                           style={{
                             gridRowStart: rowIndex + 1,
-                            gridRowEnd: rowIndex + 2,
+                            gridRowEnd: rowIndex + 1 + span,
                             borderColor: item.color,
                             background: getEventFill(item.color)
                           }}
                         >
                           <div className={styles.badges}>
                             <span className={styles.badge}>{from}</span>
-                            {to ? <span className={styles.badge}>{to}</span> : null}
                           </div>
                           <div className={styles.eventTitle}>{item.title}</div>
                           <button

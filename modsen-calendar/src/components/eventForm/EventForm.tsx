@@ -91,8 +91,7 @@ export const EventForm = ({ initial, date, presetDuration, onSave, onDelete }: P
       <div className={styles.line} />
 
       <div className={styles.content}>
-        <EventSearch value={title} onSelect={setTitle} />
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} error={titleError} />
+        <EventSearch value={title} onSelect={setTitle} error={titleError} />
 
         <div className={styles.row}>
           <span className={styles.rowIcon}>
