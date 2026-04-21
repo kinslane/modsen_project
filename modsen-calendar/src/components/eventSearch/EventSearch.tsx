@@ -21,6 +21,7 @@ export const EventSearch = ({ value, onSelect, error }: Props) => {
   const [loading, setSearchLoading] = useState(false);
   const debounced = useDebounce(query, 400);
   const ref = useRef<HTMLDivElement>(null);
+  const suppressNextSearchRef = useRef(false);
 
   useClickOutside(ref, () => setOpen(false));
 
@@ -29,14 +30,20 @@ export const EventSearch = ({ value, onSelect, error }: Props) => {
   }, [value]);
 
   useEffect(() => {
-    if (!debounced.trim()) {
+    if (suppressNextSearchRef.current) {
+      suppressNextSearchRef.current = false;
+      return;
+    }
+    const clean = debounced.trim();
+    const hasMeaningfulChars = /[A-Za-zА-Яа-я0-9]/.test(clean);
+    if (clean.length < 2 || !hasMeaningfulChars) {
       setItems([]);
       setOpen(false);
       return;
     }
     setSearchLoading(true);
     dispatch(setLoading(true));
-    searchKudaGoEvents(debounced)
+    searchKudaGoEvents(clean)
       .then((res) => {
         setItems(res.slice(0, 5));
         setOpen(true);
@@ -72,6 +79,8 @@ export const EventSearch = ({ value, onSelect, error }: Props) => {
                 onSelect(item.title);
                 setQuery(item.title);
                 setOpen(false);
+                setItems([]);
+                suppressNextSearchRef.current = true;
               }}
             >
               {item.title}

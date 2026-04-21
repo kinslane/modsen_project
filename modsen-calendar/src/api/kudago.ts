@@ -6,28 +6,20 @@ const kudagoApi = axios.create({
 });
 
 export const searchKudaGoEvents = async (keyword: string) => {
-  const baseParams = {
-    text_format: 'text',
-    fields: 'id,title',
-    page_size: 5,
-    text: keyword
-  };
-
-  const { data } = await kudagoApi.get('/events/', {
+  const query = keyword.trim();
+  const { data } = await kudagoApi.get('/search/', {
     params: {
-      ...baseParams,
-      location: 'spb'
+      q: query,
+      ctype: 'event',
+      location: 'spb',
+      page_size: 5
     }
   });
 
-  const primary = (data.results ?? []) as Array<{ id: number; title: string }>;
-  if (primary.length > 0) {
-    return primary;
-  }
+  const normalizedQuery = query.toLowerCase();
+  const results = (data.results ?? []) as Array<{ id: number; title: string }>;
 
-  const { data: fallbackData } = await kudagoApi.get('/events/', {
-    params: baseParams
-  });
-
-  return (fallbackData.results ?? []) as Array<{ id: number; title: string }>;
+  // KudaGo may return broad matches; keep only clearly relevant titles first.
+  const relevant = results.filter((item) => item.title.toLowerCase().includes(normalizedQuery));
+  return (relevant.length > 0 ? relevant : results).slice(0, 5);
 };

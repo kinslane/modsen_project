@@ -75,7 +75,7 @@ export const Calendar = () => {
     [events]
   );
   const hours = useMemo(() => Array.from({ length: 24 }).map((_, i) => String(i).padStart(2, '0')), []);
-  const hourHeight = 44;
+  const hourHeight = 64;
   const days = useMemo(() => {
     if (view === 'day') {
       const day = new Date();
@@ -255,7 +255,7 @@ export const Calendar = () => {
                           </div>
                           <div className={styles.eventTitle}>{item.title}</div>
                           <button
-                            className={styles.favBtn}
+                            className={`${styles.favBtn} ${item.isFavorite ? styles.favBtnActive : ''}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               dispatch(toggleFavorite(item.id));

@@ -65,7 +65,7 @@
 }
 
 .timeLabel {
-  height: 44px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,7 +80,7 @@
   position: relative;
   height: auto;
   width: 100%;
-  min-width: 760px;
+  min-width: 920px;
 }
 
 .hLines {
@@ -116,6 +116,7 @@
 
 .cell {
   pointer-events: auto;
+  
 }
 
 .eventsLayer {
@@ -129,6 +130,7 @@
   display: grid;
   position: relative;
   pointer-events: none;
+
 }
 
 .eventCard {
@@ -175,6 +177,8 @@
   font-weight: 700;
   line-height: 20px;
   color: #4d5e80; // из Figma Grey Blue 50
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .favBtn {
@@ -189,6 +193,7 @@
   transition: color 0.15s ease, transform 0.15s ease;
 }
 .favBtn:hover { opacity: 1; color: #ffcb33; transform: scale(1.1); }
+.favBtnActive { color: #ffcb33; opacity: 1; }
 
 @keyframes appear {
   from { opacity: 0; transform: translateY(4px); }
