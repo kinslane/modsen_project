@@ -1,5 +1,14 @@
 .wrap { position: relative; }
-.wrap input { width: 100%; border: 1px solid #cfd2d6; border-radius: 8px; padding: 8px; }
+.wrap input {
+  width: 100%;
+  border: 1px solid #cfd2d6;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7d8fb3; // из Figma: Grey Blue 70
+}
 .dropdown {
   position: absolute;
   top: 100%;
@@ -16,3 +25,13 @@
 }
 .dropdown li { padding: 8px; cursor: pointer; }
 .dropdown li:hover { background: #f1f3f5; }
+.loading,
+.empty {
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  color: #7d8fb3;
+}

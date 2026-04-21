@@ -24,6 +24,24 @@ const parseHour = (duration: string) => {
   return h;
 };
 
+const shiftDuration = (duration: string, newHour: string) => {
+  const [from, to] = duration.split('-');
+  if (!from || !to) {
+    const next = String(Number(newHour) + 1).padStart(2, '0');
+    return `${newHour}:00-${next}:00`;
+  }
+  const [, fromM] = from.split(':');
+  const [toH, toM] = to.split(':');
+  const fromMinutes = Number(from.split(':')[0]) * 60 + Number(fromM);
+  const toMinutes = Number(toH) * 60 + Number(toM);
+  const length = Math.max(30, toMinutes - fromMinutes);
+  const newStart = Number(newHour) * 60 + Number(fromM);
+  const newEnd = newStart + length;
+  const endH = String(Math.floor(newEnd / 60)).padStart(2, '0');
+  const endM = String(newEnd % 60).padStart(2, '0');
+  return `${newHour}:${fromM}-${endH}:${endM}`;
+};
+
 export const Calendar = () => {
   const dispatch = useAppDispatch();
   const { view } = useAppSelector((s) => s.calendar);
@@ -168,8 +186,9 @@ export const Calendar = () => {
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => {
                         const eventId = e.dataTransfer.getData('eventId');
-                        const nextHour = String(Number(h) + 1).padStart(2, '0');
-                        onDropEvent(eventId, day, `${h}:00-${nextHour}:00`, 'Updated place');
+                        const dragged = events.find((it) => it.id === eventId);
+                        const movedDuration = shiftDuration(dragged?.duration ?? '', h);
+                        onDropEvent(eventId, day, movedDuration, dragged?.place ?? 'Updated place');
                       }}
                     />
                   ))}

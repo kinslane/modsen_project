@@ -14,6 +14,7 @@ export const EventSearch = ({ value, onSelect }: Props) => {
   const [query, setQuery] = useState(value);
   const [items, setItems] = useState<Array<{ id: number; title: string }>>([]);
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const debounced = useDebounce(query, 400);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -26,14 +27,21 @@ export const EventSearch = ({ value, onSelect }: Props) => {
   useEffect(() => {
     if (!debounced.trim()) {
       setItems([]);
+      setOpen(false);
       return;
     }
+    setLoading(true);
     searchKudaGoEvents(debounced)
       .then((res) => {
         setItems(res.slice(0, 5));
         setOpen(true);
       })
-      .catch(() => showToast('Failed to fetch KudaGo events'));
+      .catch(() => {
+        showToast('Failed to fetch KudaGo events');
+        setItems([]);
+        setOpen(false);
+      })
+      .finally(() => setLoading(false));
   }, [debounced]);
 
   return (
@@ -46,6 +54,7 @@ export const EventSearch = ({ value, onSelect }: Props) => {
         }}
         placeholder="Search event title..."
       />
+      {loading ? <div className={styles.loading}>Loading...</div> : null}
       {open && items.length > 0 ? (
         <ul className={styles.dropdown}>
           {items.map((item) => (
@@ -61,6 +70,9 @@ export const EventSearch = ({ value, onSelect }: Props) => {
             </li>
           ))}
         </ul>
+      ) : null}
+      {open && !loading && items.length === 0 ? (
+        <div className={styles.empty}>No results</div>
       ) : null}
     </div>
   );

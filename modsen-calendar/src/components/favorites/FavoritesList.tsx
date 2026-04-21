@@ -8,10 +8,17 @@ export const FavoritesList = () => {
 
   return (
     <aside className={styles.wrap}>
-      <h3>Favorites</h3>
+      <h3 className={styles.title}>Favorites</h3>
+      {list.length === 0 ? <div className={styles.empty}>No favorite events yet</div> : null}
       {list.map((event) => (
-        <div key={event.id} className={styles.item}>
-          {event.title} - {event.date}
+        <div key={event.id} className={styles.item} style={{ borderLeftColor: event.color }}>
+          <div className={styles.itemTop}>
+            <span className={styles.star}>★</span>
+            <span>{event.title}</span>
+          </div>
+          <div className={styles.meta}>
+            {event.date} • {event.duration}
+          </div>
         </div>
       ))}
     </aside>
